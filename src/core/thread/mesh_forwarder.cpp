@@ -1765,6 +1765,7 @@ void MeshForwarder::AppendHeaderIe(const Message *aMessage, Mac::TxFrame &aFrame
     if (aMessage != nullptr && aMessage->IsTimeSync())
     {
         IgnoreError(aFrame.AppendHeaderIeAt<Mac::TimeIe>(index));
+        aFrame.SetTimeIePresent(true);
         iePresent = true;
     }
 #endif

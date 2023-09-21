@@ -239,16 +239,6 @@ typedef enum
 } otRadioKeyType;
 
 /**
- * Represents the IEEE 802.15.4 Header IE (Information Element) related information of a radio frame.
- */
-typedef struct otRadioIeInfo
-{
-    int64_t mNetworkTimeOffset; ///< The time offset to the Thread network time.
-    uint8_t mTimeIeOffset;      ///< The Time IE offset from the start of PSDU.
-    uint8_t mTimeSyncSeq;       ///< The Time sync sequence.
-} otRadioIeInfo;
-
-/**
  * Represents an IEEE 802.15.4 radio frame.
  */
 typedef struct otRadioFrame
@@ -271,7 +261,6 @@ typedef struct otRadioFrame
         struct
         {
             const otMacKeyMaterial *mAesKey; ///< The key material used for AES-CCM frame security.
-            otRadioIeInfo          *mIeInfo; ///< The pointer to the Header IE(s) related information.
 
             /**
              * The base time in microseconds for scheduled transmissions
@@ -339,6 +328,7 @@ typedef struct otRadioFrame
             bool mIsARetx : 1;             ///< Indicates whether the frame is a retransmission or not.
             bool mCsmaCaEnabled : 1;       ///< Set to true to enable CSMA-CA for this packet, false otherwise.
             bool mCslPresent : 1;          ///< Set to true if CSL header IE is present.
+            bool mTimeIePresent : 1;       ///< Set to true if Time header IE is present.
             bool mIsSecurityProcessed : 1; ///< True if SubMac should skip the AES processing of this frame.
         } mTxInfo;
 

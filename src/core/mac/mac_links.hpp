@@ -189,6 +189,9 @@ public:
 #if OPENTHREAD_CONFIG_MAC_CSL_RECEIVER_ENABLE
         mTxFrame802154.SetCslIePresent(false);
 #endif
+#if OPENTHREAD_CONFIG_TIME_SYNC_ENABLE
+        mTxFrame802154.SetTimeIePresent(false);
+#endif
 #endif
 #if OPENTHREAD_CONFIG_RADIO_LINK_TREL_ENABLE
         mTxFrameTrel.SetLength(0);

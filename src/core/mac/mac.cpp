@@ -920,7 +920,7 @@ void Mac::ProcessTransmitSecurity(TxFrame &aFrame)
 
 #if OPENTHREAD_CONFIG_TIME_SYNC_ENABLE
     // Transmit security will be processed after time IE content is updated.
-    VerifyOrExit(aFrame.GetTimeIeOffset() == 0);
+    VerifyOrExit(!aFrame.IsTimeIePresent());
 #endif
 
 #if OPENTHREAD_CONFIG_MAC_CSL_RECEIVER_ENABLE
@@ -1027,20 +1027,6 @@ void Mac::BeginTransmit(void)
     default:
         OT_ASSERT(false);
     }
-
-#if OPENTHREAD_CONFIG_TIME_SYNC_ENABLE
-    {
-        uint8_t timeIeOffset = GetTimeIeOffset(*frame);
-
-        frame->SetTimeIeOffset(timeIeOffset);
-
-        if (timeIeOffset != 0)
-        {
-            frame->SetTimeSyncSeq(Get<TimeSync>().GetTimeSyncSeq());
-            frame->SetNetworkTimeOffset(Get<TimeSync>().GetNetworkTimeOffset());
-        }
-    }
-#endif
 
     if (!frame->IsSecurityProcessed())
     {
@@ -2243,24 +2229,6 @@ void Mac::LogFrameTxFailure(const TxFrame &, Error, uint8_t, bool) const {}
 #endif // #if OT_SHOULD_LOG_AT(OT_LOG_LEVEL_INFO)
 
 // LCOV_EXCL_STOP
-
-#if OPENTHREAD_CONFIG_TIME_SYNC_ENABLE
-uint8_t Mac::GetTimeIeOffset(const Frame &aFrame)
-{
-    uint8_t        offset = 0;
-    const uint8_t *base   = aFrame.GetPsdu();
-    const uint8_t *cur    = nullptr;
-
-    cur = reinterpret_cast<const uint8_t *>(aFrame.GetTimeIe());
-    VerifyOrExit(cur != nullptr);
-
-    cur += sizeof(VendorIeHeader);
-    offset = static_cast<uint8_t>(cur - base);
-
-exit:
-    return offset;
-}
-#endif
 
 #if OPENTHREAD_CONFIG_MAC_CSL_RECEIVER_ENABLE
 void Mac::UpdateCsl(void)

@@ -332,6 +332,14 @@ uint8_t otMacFrameGenerateEnhAckProbingIe(uint8_t *aDest, const uint8_t *aIeData
  */
 void otMacFrameSetEnhAckProbingIe(otRadioFrame *aFrame, const uint8_t *aData, uint8_t aDataLen);
 
+/**
+ * Set Time IE content into the frame.
+ *
+ * @param[in,out]   aFrame    A pointer to the frame to be modified.
+ *
+ */
+void otMacFrameSetTimeIe(otRadioFrame *aFrame);
+
 #ifdef __cplusplus
 } // extern "C"
 #endif

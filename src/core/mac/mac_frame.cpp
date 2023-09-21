@@ -38,11 +38,13 @@
 #include "common/code_utils.hpp"
 #include "common/debug.hpp"
 #include "common/frame_builder.hpp"
+#include "common/locator_getters.hpp"
 #include "common/log.hpp"
 #include "radio/trel_link.hpp"
 #if !OPENTHREAD_RADIO || OPENTHREAD_CONFIG_MAC_SOFTWARE_TX_SECURITY_ENABLE
 #include "crypto/aes_ccm.hpp"
 #endif
+#include "thread/time_sync_service.hpp"
 
 namespace ot {
 namespace Mac {
@@ -720,7 +722,7 @@ void Frame::SetFrameCounter(uint32_t aFrameCounter)
 
     WriteUint32(aFrameCounter, &mPsdu[index]);
 
-    static_cast<Mac::TxFrame *>(this)->SetIsHeaderUpdated(true);
+    static_cast<TxFrame *>(this)->SetIsHeaderUpdated(true);
 }
 
 const uint8_t *Frame::GetKeySource(void) const
@@ -1249,6 +1251,21 @@ const TimeIe *Frame::GetTimeIe(void) const
 exit:
     return timeIe;
 }
+
+void TxFrame::SetTimeIe(void)
+{
+    TimeIe *timeIe = GetTimeIe();
+    uint64_t time = 0;
+
+    VerifyOrExit(timeIe != nullptr);
+
+    Get<TimeSync>().GetTime(time);
+    timeIe->SetTime(time);
+    timeIe->SetSequence(Get<TimeSync>().GetTimeSyncSeq());
+
+exit:
+    return;
+}
 #endif // OPENTHREAD_CONFIG_TIME_SYNC_ENABLE
 
 #if OPENTHREAD_CONFIG_MULTI_RADIO
@@ -1316,7 +1333,6 @@ template Error Frame::AppendHeaderIeAt<Termination2Ie>(uint8_t &aIndex);
 void TxFrame::CopyFrom(const TxFrame &aFromFrame)
 {
     uint8_t       *psduBuffer   = mPsdu;
-    otRadioIeInfo *ieInfoBuffer = mInfo.mTxInfo.mIeInfo;
 #if OPENTHREAD_CONFIG_MULTI_RADIO
     uint8_t radioType = mRadioType;
 #endif
@@ -1327,18 +1343,12 @@ void TxFrame::CopyFrom(const TxFrame &aFromFrame)
     // the frame (which were overwritten by above `memcpy()`).
 
     mPsdu                 = psduBuffer;
-    mInfo.mTxInfo.mIeInfo = ieInfoBuffer;
 
 #if OPENTHREAD_CONFIG_MULTI_RADIO
     mRadioType = radioType;
 #endif
 
     memcpy(mPsdu, aFromFrame.mPsdu, aFromFrame.mLength);
-
-    // mIeInfo may be null when TIME_SYNC is not enabled.
-#if OPENTHREAD_CONFIG_TIME_SYNC_ENABLE
-    memcpy(mInfo.mTxInfo.mIeInfo, aFromFrame.mInfo.mTxInfo.mIeInfo, sizeof(otRadioIeInfo));
-#endif
 
 #if OPENTHREAD_CONFIG_MULTI_RADIO
     if (mRadioType != aFromFrame.GetRadioType())

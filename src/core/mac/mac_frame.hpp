@@ -1265,9 +1265,18 @@ public:
  * Supports IEEE 802.15.4 MAC frame generation for transmission.
  *
  */
-class TxFrame : public Frame
+class TxFrame : public InstanceLocator, public Frame
 {
 public:
+    /**
+     * Constructor.
+     *
+     */
+    explicit TxFrame(Instance &aInstance)
+        : InstanceLocator(aInstance)
+    {
+    }
+
     /**
      * Sets the channel on which to send the frame.
      *
@@ -1470,39 +1479,27 @@ public:
 
 #if OPENTHREAD_CONFIG_TIME_SYNC_ENABLE
     /**
-     * Sets the Time IE offset.
-     *
-     * @param[in]  aOffset  The Time IE offset, 0 means no Time IE.
+     * Finds Time IE in the frame and modify its content.
      *
      */
-    void SetTimeIeOffset(uint8_t aOffset) { mInfo.mTxInfo.mIeInfo->mTimeIeOffset = aOffset; }
+    void SetTimeIe(void);
 
     /**
-     * Gets the Time IE offset.
+     * Indicates whether or not the frame contains the Time IE.
      *
-     * @returns The Time IE offset, 0 means no Time IE.
+     * @retval TRUE   The frame contains the Time IE.
+     * @retval FALSE  The frame does not contain the Time IE.
      *
      */
-    uint8_t GetTimeIeOffset(void) const { return mInfo.mTxInfo.mIeInfo->mTimeIeOffset; }
+    bool IsTimeIePresent(void) const { return mInfo.mTxInfo.mTimeIePresent; }
 
     /**
-     * Sets the offset to network time.
+     * Sets the Time IE present flag.
      *
-     * @param[in]  aNetworkTimeOffset  The offset to network time.
-     *
+     * @param[in]  aTimeIePresent  TRUE if the frame contains the Time IE.
      */
-    void SetNetworkTimeOffset(int64_t aNetworkTimeOffset)
-    {
-        mInfo.mTxInfo.mIeInfo->mNetworkTimeOffset = aNetworkTimeOffset;
-    }
+    void SetTimeIePresent(bool aTimeIePresent) { mInfo.mTxInfo.mTimeIePresent = aTimeIePresent; }
 
-    /**
-     * Sets the time sync sequence.
-     *
-     * @param[in]  aTimeSyncSeq  The time sync sequence.
-     *
-     */
-    void SetTimeSyncSeq(uint8_t aTimeSyncSeq) { mInfo.mTxInfo.mIeInfo->mTimeSyncSeq = aTimeSyncSeq; }
 #endif // OPENTHREAD_CONFIG_TIME_SYNC_ENABLE
 
     /**

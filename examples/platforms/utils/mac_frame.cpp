@@ -265,3 +265,10 @@ void otMacFrameSetEnhAckProbingIe(otRadioFrame *aFrame, const uint8_t *aData, ui
     reinterpret_cast<Mac::Frame *>(aFrame)->SetEnhAckProbingIe(aData, aDataLen);
 }
 #endif // OPENTHREAD_CONFIG_MLE_LINK_METRICS_SUBJECT_ENABLE
+
+#if OPENTHREAD_CONFIG_TIME_SYNC_ENABLE
+void otMacFrameSetTimeIe(otRadioFrame *aFrame)
+{
+    static_cast<Mac::TxFrame *>(aFrame)->SetTimeIe();
+}
+#endif // OPENTHREAD_CONFIG_TIME_SYNC_ENABLE
